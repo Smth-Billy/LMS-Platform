@@ -1,0 +1,5 @@
+.env
+sekolah.db
+env/
+__pycache__/
+ngrok-v3-stable-linux-amd64.tgz
