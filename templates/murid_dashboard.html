@@ -4,10 +4,11 @@
     <title>Portal Ujian Siswa</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+<!--Top Bar-->
 <body class="bg-light">
     <nav class="navbar navbar-dark bg-success shadow-sm">
         <div class="container">
-            <span class="navbar-brand mb-0 h1">🎓 Portal Ujian Siswa</span>
+            <span class="navbar-brand mb-0 h1">Portal Ujian Siswa</span>
             <a href="/logout" class="btn btn-outline-light btn-sm fw-bold">Keluar</a>
         </div>
     </nav>
@@ -35,25 +36,38 @@
                 {% endif %}
 
                 {% if daftar_soal %}
-                <h4 class="text-center mb-4">Ujian: <span class="text-success">{{ mapel }}</span></h4>
-                <form method="POST">
-                    <input type="hidden" name="action" value="submit_jawaban">
-                    <input type="hidden" name="token_aktif" value="{{ token }}">
-                    
-                    {% for s in daftar_soal %}
-                    <div class="card shadow-sm mb-4 border-success">
-                        <div class="card-header bg-success text-white fw-bold">
-                            Soal No. {{ s[2] }}
-                        </div>
-                        <div class="card-body p-4">
-                            <p class="fs-5 mb-4">{{ s[3] }}</p> <label class="form-label text-primary fw-bold">Jawaban Anda:</label>
-                            <textarea class="form-control" name="jawaban_{{ s[2] }}" rows="3" required placeholder="Ketik jawaban di sini..."></textarea>
-                        </div>
-                    </div>
-                    {% endfor %}
+                    <h4 class="text-center mb-4">Ujian: <span class="text-success">{{ mapel }}</span></h4>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow">Kumpulkan Semua Jawaban</button>
-                </form>
+            <!-- LOGIKA V2.0 DIMULAI DI SINI -->
+                    {% if ujian_selesai %}
+                        <div class="alert alert-success text-center shadow mt-5 p-5">
+                            <h2>✅ Ujian Selesai. Terima kasih.</h2>
+                            <br>
+                            <a href="/logout" class="btn btn-danger fw-bold px-4 py-2">Keluar (Logout)</a>
+                        </div>
+                    {% else %}
+                <!-- FORM UJIAN SISWA -->
+                        <form action="/murid" method="POST">
+                            <input type="hidden" name="action" value="submit_jawaban">
+                            <input type="hidden" name="token_aktif" value="{{ token }}">
+
+                            {% for s in daftar_soal %}
+                            <div class="card shadow-sm mb-4 border-0">
+                                <div class="card-header bg-primary text-white fw-bold">
+                                    Soal No. {{ s[2] }}
+                                </div>
+                                <div class="card-body p-4">
+                                    <p class="fs-5 mb-4">{{ s[3] }}</p>
+                                    <label class="form-label text-primary fw-bold">Jawaban Anda:</label>
+                                    <textarea class="form-control" name="jawaban_{{ s[2] }}" rows="3" required placeholder="Ketik jawaban di sini..."></textarea>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow">Kumpulkan Semua Jawaban</button>
+                        </form>
+                    {% endif %}
+            
                 {% endif %}
             </div>
         </div>
