@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Hub Belajar Siswa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">LMS Pembelajaran Digital</span>
+            <a href="/logout" class="btn btn-danger btn-sm fw-bold">Keluar</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2>Selamat Datang, {{ session['username'] }}!</h2>
+                <p class="text-muted">Silahkan pilih menu pembelajaran hari ini.</p>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 h-100">
+                    <div class="card-header bg-success text-white fw-bold fs-5">Download Materi Kuliah / Sekolah</div>
+                    <div class="card-body p-4">
+                        {% if materi %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Mata Pelajaran</th>
+                                        <th>Judul Materi</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for m in materi %}
+                                    <tr>
+                                        <td><span class="badge bg-secondary">{{ m[2] }}</span></td>
+                                        <td class="fw-bold">{{ m[0] }}</td>
+                                        <td>
+                                            <a href="/static/uploads/materi/{{ m[1] }}" class="btn btn-sm btn-outline-success" download>⬇️ Download PDF</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center py-4">Belum ada materi PDF yang diupload oleh guru.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 h-100 text-center">
+                    <div class="card-header bg-primary text-white fw-bold fs-5">Ruang Evaluasi & Ujian</div>
+                    <div class="card-body p-5 d-flex flex-column justify-content-center-align-items-center">
+                        <p class="fs-5 mb-4">Udah siap ngerjain Quiz atau Ujian Gabungan hari ini bro?</p>
+                        <a href="/murid_ujian" class="btn btn-primary btn-lg w-100 fw-bold py-3 shadow">Masuk Ruang Ujian</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

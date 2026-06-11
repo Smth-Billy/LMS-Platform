@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Kelola Ujian - LMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">Evaluasi & Koreksi AI</span>
+            <a href="/guru_hub" class="btn btn-outline-light btn-sm fw-bold">Kembali ke Hub Guru</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4 pb-5">
+        {% if token_baru %}
+        <div class="alert alert-warning shadow p-3 mb-4 text-center">
+            <strong>Evaluasi Token Baru Berhasil Dibuat!</strong><br>
+            Token Anda: <span class="fs-2 text-danger fw-bold" style="letter-spacing: 5px;">{{ token_baru }}</span>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-primary text-white fw-bold fs-5">Racik Paket Ujian Kombinasi (PG & Essay)</div>
+            <div class="card-body p-4">
+                <form method="POST" onsubmit="return validasiForm()">
+                    <input type="hidden" name="action" value="buat_ujian">
+                    <div class="row mb-4">
+                        <div class="col-md-4"><label class="fw-bold">Mata Pelajaran</label><input type="text" class="form-control" name="mapel" required></div>
+                        <div class="col-md-4"><label class="fw-bold">Jam Buka (WIB)</label><input type="time" class="form-control" name="jam_mulai" required></div>
+                        <div class="col-md-4"><label class="fw-bold">Jam Tutup (WIB)</label><input type="time" class="form-control" name="jam_selesai" required></div>
+                    </div>
+                    
+                    <div id="wadah-soal">
+                        </div>
+
+                    <div class="d-flex justify-content-between mb-4 mt-3">
+                        <div>
+                            <button type="button" class="btn btn-outline-dark fw-bold me-2 shadow-sm" onclick="tambahSoal('pg')">+ Tambah PG</button>
+                            <button type="button" class="btn btn-outline-info text-dark fw-bold shadow-sm" onclick="tambahSoal('essay')">+ Tambah Essay AI</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary fw-bold px-5 shadow">Publish Token Evaluasi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h4 class="mt-5 mb-3 fw-bold">Konsol Monitoring Jawaban Siswa</h4>
+        <div id="daftar-siswa">
+            {% for siswa in data_siswa %}
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="fs-5">{{ siswa.username }}</strong> 
+                        <span class="badge bg-light text-dark ms-2">{{ siswa.kelas }}</span>
+                        <span class="badge bg-primary ms-1">{{ siswa.mapel }}</span>
+                    </div>
+                    <div>
+                        {% if not siswa.semua_dikoreksi %}
+                            <a href="/koreksi_semua/{{ siswa.token }}/{{ siswa.username }}" class="btn btn-warning btn-sm fw-bold text-dark">Mulai Penilaian AI Gemini</a>
+                        {% else %}
+                            <span class="badge bg-success fs-6">Selesai Dinilai ✓</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-bordered mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%">No</th>
+                                <th style="width: 45%">Kunci Guru</th>
+                                <th style="width: 25%">Jawaban Siswa</th>
+                                <th style="width: 25%">Hasil Koreksi AI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in siswa.detail_soal %}
+                            <tr>
+                                <td class="fw-bold text-center align-middle">{{ d[3] }}</td>
+                                <td>
+                                    <span class="badge {% if d[12]=='pg' %}bg-secondary{% else %}bg-info text-dark{% endif %} mb-1">{{ d[12].upper() }}</span><br>
+                                    <strong class="text-success">Kunci:</strong> {{ d[10] }}
+                                </td>
+                                <td class="align-middle">{{ d[4] }}</td>
+                                <td class="align-middle">
+                                    {% if d[5] == 'Sudah Dikoreksi' %}
+                                        <strong>Skor: <span class="badge bg-success fs-6">{{ d[7] }}</span></strong><br>
+                                        <span class="text-muted" style="font-size:11px;">{{ d[8] }}</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Menunggu AI...</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Kita ilangin 'let counter = 0;' karena penomorannya bakal otomatis dinamis
+        
+        function tambahSoal(tipe) {
+            let wadah = document.getElementById('wadah-soal');
+            let divSoal = document.createElement('div');
+            // Tambahin class 'soal-item' biar gampang dideteksi pas mau di-update angkanya
+            divSoal.className = 'card mb-3 border-secondary shadow-sm soal-item';
+            
+            if(tipe === 'pg') {
+                divSoal.innerHTML = `
+                    <div class="card-body bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <input type="hidden" name="tipe_soal[]" value="pg">
+                            <h6 class="fw-bold text-dark m-0 judul-soal">Soal - PILIHAN GANDA</h6>
+                            <button type="button" class="btn btn-sm btn-outline-danger fw-bold" onclick="hapusSoal(this)">🗑️ Hapus</button>
+                        </div>
+                        <textarea class="form-control mb-2" name="soal[]" rows="2" placeholder="Tulis teks pertanyaan..." required></textarea>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><input type="text" class="form-control" name="opsi_a[]" placeholder="Opsi A" required></div>
+                            <div class="col-6"><input type="text" class="form-control" name="opsi_b[]" placeholder="Opsi B" required></div>
+                            <div class="col-6"><input type="text" class="form-control" name="opsi_c[]" placeholder="Opsi C" required></div>
+                            <div class="col-6"><input type="text" class="form-control" name="opsi_d[]" placeholder="Opsi D" required></div>
+                        </div>
+                        <input type="text" class="form-control text-uppercase fw-bold text-success" name="kunci[]" maxlength="1" placeholder="Kunci Jawaban Benar (A / B / C / D)" required>
+                    </div>`;
+            } else {
+                divSoal.innerHTML = `
+                    <div class="card-body" style="background-color: #f0fafd;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <input type="hidden" name="tipe_soal[]" value="essay">
+                            <input type="hidden" name="opsi_a[]" value=""><input type="hidden" name="opsi_b[]" value=""><input type="hidden" name="opsi_c[]" value=""><input type="hidden" name="opsi_d[]" value="">
+                            <h6 class="fw-bold text-info m-0 judul-soal">Soal - ANALISIS ESSAY (AI)</h6>
+                            <button type="button" class="btn btn-sm btn-outline-danger fw-bold" onclick="hapusSoal(this)">🗑️ Hapus</button>
+                        </div>
+                        <textarea class="form-control mb-2" name="soal[]" rows="2" placeholder="Tulis teks pertanyaan..." required></textarea>
+                        <textarea class="form-control border-success" name="kunci[]" rows="2" placeholder="Tulis Intisari Jawaban Guru (Sebagai Patokan AI)..." required></textarea>
+                    </div>`;
+            }
+            wadah.appendChild(divSoal);
+            
+            // Panggil fungsi buat ngerapiin nomor urut tiap kali ada soal baru
+            updateNomorSoal();
+        }
+
+        // FUNGSI BARU: Buat ngapus card soal
+        function hapusSoal(tombol) {
+            // Cari elemen 'card' terdekat dari tombol yang dipencet, lalu hancurkan!
+            tombol.closest('.card').remove();
+            // Rapiin lagi nomor urutnya
+            updateNomorSoal();
+        }
+
+        // FUNGSI BARU: Buat ngereset nomor 1, 2, 3 berurutan
+        function updateNomorSoal() {
+            let daftarSoal = document.querySelectorAll('.soal-item');
+            daftarSoal.forEach((soal, index) => {
+                let judul = soal.querySelector('.judul-soal');
+                // Cek ini tipe PG atau Essay dari isi teks sebelumnya
+                let tipe = judul.innerText.includes('PILIHAN GANDA') ? 'PILIHAN GANDA' : 'ANALISIS ESSAY (AI)';
+                // Ganti teksnya pake index + 1 (karena index mulai dari 0)
+                judul.innerText = `Soal ${index + 1} - ${tipe}`;
+            });
+        }
+
+        // Sabuk pengaman tetep dipasang
+        function validasiForm() {
+            let wadah = document.getElementById('wadah-soal');
+            if (wadah.children.length === 0) {
+                alert("Waduh bro! Minimal tambahin 1 soal (PG atau Essay) dulu dong sebelum publish tokennya!");
+                return false; 
+            }
+            return true; 
+        }
+    </script>  
+</body>
+</html>

@@ -1,56 +1,61 @@
 import sqlite3
 import os
 
-# 1. Hapus brankas lama karena strukturnya berubah total
+# Hapus database lama biar strukturnya ke-refresh total
 if os.path.exists('sekolah.db'):
     os.remove('sekolah.db')
 
 conn = sqlite3.connect('sekolah.db')
 cursor = conn.cursor()
 
-# Tabel Akun (Tetap)
+# 1. Tabel Users
 cursor.execute('''CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, role TEXT, kelas TEXT)''')
 
-# Tabel Ujian (Sekarang cuma nyimpen Token, Mapel, dan Jam. Soalnya dipindah!)
+# 2. Tabel Ujian
+# Tambahin kolom 'pembuat TEXT' di tabel ujian
 cursor.execute('''CREATE TABLE ujian (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE, mata_pelajaran TEXT, jam_mulai TEXT, jam_selesai TEXT  )''')
+    id INTEGER PRIMARY KEY AUTOINCREMENT, 
+    token TEXT UNIQUE, 
+    mata_pelajaran TEXT, 
+    jam_mulai TEXT, 
+    jam_selesai TEXT,
+    pembuat TEXT
+)''')
 
-# Tabel Detail Soal (BARU! 1 Token bisa punya banyak soal)
+# 3. TABEL BARU: Materi PDF
+cursor.execute('''CREATE TABLE materi (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, 
+    judul TEXT, 
+    nama_file TEXT, 
+    mata_pelajaran TEXT,
+    tanggal_upload TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
+
+# 4. UPGRADE TABEL: Soal Ujian (Sekarang support tipe_soal dan opsi A-D jika PG)
 cursor.execute('''CREATE TABLE soal_ujian (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, token_ujian TEXT, nomor_soal INTEGER, pertanyaan TEXT, kunci_jawaban TEXT)''')
+    id INTEGER PRIMARY KEY AUTOINCREMENT, 
+    token_ujian TEXT, 
+    nomor_soal INTEGER,
+    tipe_soal TEXT,       -- Berisi 'pg' atau 'essay'
+    pertanyaan TEXT, 
+    opsi_a TEXT,          -- Kosong jika tipe_soal 'essay'
+    opsi_b TEXT, 
+    opsi_c TEXT, 
+    opsi_d TEXT, 
+    kunci_jawaban TEXT)''')
 
-# Tabel Jawaban Siswa (Di-upgrade biar tau ini jawaban untuk soal nomor berapa)
+# 5. Tabel Jawaban Siswa
 cursor.execute('''CREATE TABLE jawaban_siswa (
     id INTEGER PRIMARY KEY AUTOINCREMENT, token_ujian TEXT, username TEXT, kelas TEXT, nomor_soal INTEGER, jawaban TEXT,
     status TEXT DEFAULT 'Belum Dikoreksi', kecocokan INTEGER, rekomendasi_nilai INTEGER, analisis TEXT)''')
 
-# Masukin Data Akun Default
+# Insert Data Akun Default buat Testing
 cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_bima', '123', 'guru', 'Guru')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_jaki', '123', 'guru', 'Guru')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_raka', '123', 'guru', 'Guru')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_miraj', '123', 'guru', 'Guru')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_alfin', '123', 'guru', 'Guru')")
 cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_hamid', '123', 'guru', 'Guru')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_bila', '123', 'guru', 'Guru')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('guru_faisal', '123', 'guru', 'Guru')")
 cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('faisal1', '123', 'murid', 'TKJ 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('faisal2', '123', 'murid', 'TKJ 2')")
 cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('bila1', '123', 'murid', 'TKJ 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('bila2', '123', 'murid', 'TKJ 2')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('bima1', '123', 'murid', 'TKJ 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('bima2', '123', 'murid', 'TKJ 2')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('raka1', '123', 'murid', 'TKJ 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('raka2', '123', 'murid', 'TKJ 2')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('jaki1', '123', 'murid', 'TKJ 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('jaki2', '123', 'murid', 'TKJ 2')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('alfin1', '123', 'murid', 'TKJ 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('alfin2', '123', 'murid', 'TKJ 2')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('miraj1', '123', 'murid', 'TKJ 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('miraj2', '123', 'murid', 'TKJ 2')")
 cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('hamid1', '123', 'murid', 'TKRO 1')")
-cursor.execute("INSERT INTO users (username, password, role, kelas) VALUES ('hamid2', '123', 'murid', 'TKRO 2')")
 
 conn.commit()
 conn.close()
-print("✅ Database V3 (Multi-Soal & Grup Siswa) berhasil dibangun!")
+print("✅ Database Mini-LMS Berhasil Diperbarui!")

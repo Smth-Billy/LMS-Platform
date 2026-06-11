@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Kelola Materi - LMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-success shadow-sm">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">Manajemen Materi Kuliah</span>
+            <a href="/guru_hub" class="btn btn-outline-light btn-sm fw-bold">Kembali ke Hub Guru</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-success text-white fw-bold fs-5">Upload Dokumen Baru (.PDF)</div>
+                    <div class="card-body p-4">
+                        <form method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="action" value="upload_materi">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="fw-bold">Judul Dokumen</label>
+                                    <input type="text" class="form-control" name="judul" required placeholder="Contoh: Modul 1 Linux Server">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="fw-bold">Mata Pelajaran</label>
+                                    <input type="text" class="form-control" name="mapel_materi" required placeholder="Misal: Jaringan Komputer">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="fw-bold">Pilih File PDF</label>
+                                <input type="file" class="form-control" name="file_pdf" accept=".pdf" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 fw-bold">Upload & Bagikan ke Murid</button>
+                        </form>
+                    </div>
+                </div>
+
+                <h5 class="mb-3 fw-bold">Riwayat Materi Tersimpan</h5>
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-0">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Mata Pelajaran</th>
+                                    <th>Judul Materi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in materi %}
+                                <tr>
+                                    <td><span class="badge bg-secondary">{{ m[2] }}</span></td>
+                                    <td class="fw-bold">{{ m[0] }}</td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="2" class="text-center text-muted py-4">Belum ada materi yang diupload.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

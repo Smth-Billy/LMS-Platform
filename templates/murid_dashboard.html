@@ -1,73 +1,89 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <title>Portal Ujian Siswa</title>
+    <title>Portal Ruang Ujian</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<!--Top Bar-->
 <body class="bg-light">
-    <nav class="navbar navbar-dark bg-success shadow-sm">
+    <nav class="navbar navbar-dark bg-primary shadow-sm">
         <div class="container">
-            <span class="navbar-brand mb-0 h1">Portal Ujian Siswa</span>
-            <a href="/logout" class="btn btn-outline-light btn-sm fw-bold">Keluar</a>
+            <span class="navbar-brand mb-0 h1">Evaluasi Kompetensi Mandiri</span>
+            <a href="/murid_hub" class="btn btn-outline-light btn-sm fw-bold">Kembali ke Hub</a>
         </div>
     </nav>
 
     <div class="container mt-5 pb-5">
         <div class="row justify-content-center">
             <div class="col-md-8">
-                <h3 class="mb-4 text-center">Halo, {{ session['username'] }}! 👋</h3>
-
                 {% if error %}
                 <div class="alert alert-danger shadow text-center fw-bold">⚠️ {{ error }}</div>
                 {% endif %}
 
                 {% if not daftar_soal %}
-                <div class="card shadow">
+                <div class="card shadow border-0">
                     <div class="card-body p-5 text-center">
-                        <h4>Masukkan Token Ujian</h4>
+                        <h4>Masukkan Token Ujian Aktif</h4>
                         <form method="POST">
                             <input type="hidden" name="action" value="cek_token">
                             <input type="text" class="form-control form-control-lg text-center mb-3 text-danger fw-bold" name="token" required style="letter-spacing: 3px;">
-                            <button type="submit" class="btn btn-success w-100 fw-bold">Masuk Ruang Ujian</button>
+                            <button type="submit" class="btn btn-primary w-100 fw-bold">Masuk Ruang Ujian</button>
                         </form>
                     </div>
                 </div>
                 {% endif %}
 
                 {% if daftar_soal %}
-                    <h4 class="text-center mb-4">Ujian: <span class="text-success">{{ mapel }}</span></h4>
+                    <h4 class="text-center mb-4">Ujian: <span class="text-primary">{{ mapel }}</span></h4>
 
-            <!-- LOGIKA V2.0 DIMULAI DI SINI -->
                     {% if ujian_selesai %}
                         <div class="alert alert-success text-center shadow mt-5 p-5">
-                            <h2>✅ Ujian Selesai. Terima kasih.</h2>
+                            <h2>✅ Jawaban Berhasil Dikirim!</h2>
+                            <p class="text-muted mt-2">Pilihan Ganda dinilai otomatis oleh sistem, jawaban Essay lu aman tersimpan menunggu antrean koreksi AI Gemini.</p>
                             <br>
-                            <a href="/logout" class="btn btn-danger fw-bold px-4 py-2">Keluar (Logout)</a>
+                            <a href="/murid_hub" class="btn btn-primary fw-bold px-4">Kembali Ke Hub Menu</a>
                         </div>
                     {% else %}
-                <!-- FORM UJIAN SISWA -->
-                        <form action="/murid" method="POST">
+                        <form action="/murid_ujian" method="POST">
                             <input type="hidden" name="action" value="submit_jawaban">
                             <input type="hidden" name="token_aktif" value="{{ token }}">
 
                             {% for s in daftar_soal %}
                             <div class="card shadow-sm mb-4 border-0">
-                                <div class="card-header bg-primary text-white fw-bold">
-                                    Soal No. {{ s[2] }}
+                                <div class="card-header {% if s[3]=='pg' %}bg-dark{% else %}bg-info text-dark{% endif %} text-white fw-bold">
+                                    Soal No. {{ s[2] }} [Tipe: {{ s[3].upper() }}]
                                 </div>
                                 <div class="card-body p-4">
-                                    <p class="fs-5 mb-4">{{ s[3] }}</p>
-                                    <label class="form-label text-primary fw-bold">Jawaban Anda:</label>
-                                    <textarea class="form-control" name="jawaban_{{ s[2] }}" rows="3" required placeholder="Ketik jawaban di sini..."></textarea>
+                                    <p class="fs-5 mb-3">{{ s[4] }}</p>
+                                    
+                                    {% if s[3] == 'pg' %}
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="jawaban_{{ s[2] }}" value="A" id="optA_{{ s[2] }}" required>
+                                        <label class="form-check-label" for="optA_{{ s[2] }}"><strong>A.</strong> {{ s[5] }}</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="jawaban_{{ s[2] }}" value="B" id="optB_{{ s[2] }}">
+                                        <label class="form-check-label" for="optB_{{ s[2] }}"><strong>B.</strong> {{ s[6] }}</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="jawaban_{{ s[2] }}" value="C" id="optC_{{ s[2] }}">
+                                        <label class="form-check-label" for="optC_{{ s[2] }}"><strong>C.</strong> {{ s[7] }}</label>
+                                    </div>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="radio" name="jawaban_{{ s[2] }}" value="D" id="optD_{{ s[2] }}">
+                                        <label class="form-check-label" for="optD_{{ s[2] }}"><strong>D.</strong> {{ s[8] }}</label>
+                                    </div>
+                                    
+                                    {% else %}
+                                    <label class="form-label text-primary fw-bold">Jawaban Essay Anda:</label>
+                                    <textarea class="form-control" name="jawaban_{{ s[2] }}" rows="3" required placeholder="Tuliskan argumen/jawaban analisis lu di sini..."></textarea>
+                                    {% endif %}
                                 </div>
                             </div>
                             {% endfor %}
 
-                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow">Kumpulkan Semua Jawaban</button>
+                            <button type="submit" class="btn btn-success btn-lg w-100 fw-bold shadow mb-5">Kumpulkan Seluruh Jawaban</button>
                         </form>
                     {% endif %}
-            
                 {% endif %}
             </div>
         </div>
